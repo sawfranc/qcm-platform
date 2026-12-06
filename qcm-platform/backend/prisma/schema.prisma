@@ -77,6 +77,9 @@ model User {
   payments           Payment[]
   payouts            TeacherPayout[]
   auditLogs          AuditLog[]
+  followedDomains    FollowedDomain[]
+  followedThemes     FollowedTheme[]
+  dailyQuestions     DailyQuestion[]
 
   @@map("users")
 }
@@ -94,6 +97,7 @@ model Domain {
   assignments  TeacherAssignment[]
   questions    Question[]
   quizSessions QuizSession[]
+  followers    FollowedDomain[]
 
   @@map("domains")
 }
@@ -109,6 +113,7 @@ model Theme {
   questions    Question[]
   references   ReferenceDocument[]
   quizSessions QuizSession[]
+  followers    FollowedTheme[]
 
   @@map("themes")
 }
@@ -164,6 +169,7 @@ model Question {
   options    QuestionOption[]
   references ReferenceDocument[]
   answers    SessionAnswer[]
+  dailyUses  DailyQuestion[]
 
   @@map("questions")
 }
@@ -296,4 +302,47 @@ model AuditLog {
   createdAt  DateTime @default(now()) @map("created_at")
 
   @@map("audit_logs")
+}
+
+// Matières suivies par l'élève (« Mes matières »)
+model FollowedDomain {
+  id        String   @id @default(uuid())
+  studentId String   @map("student_id")
+  student   User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  domainId  String   @map("domain_id")
+  domain    Domain   @relation(fields: [domainId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([studentId, domainId])
+  @@map("followed_domains")
+}
+
+// Thématiques suivies par l'élève
+model FollowedTheme {
+  id        String   @id @default(uuid())
+  studentId String   @map("student_id")
+  student   User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  themeId   String   @map("theme_id")
+  theme     Theme    @relation(fields: [themeId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([studentId, themeId])
+  @@map("followed_themes")
+}
+
+// Question du jour : une ligne par élève et par jour (jour UTC, "YYYY-MM-DD")
+model DailyQuestion {
+  id               String    @id @default(uuid())
+  studentId        String    @map("student_id")
+  student          User      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  day              String    @db.VarChar(10)
+  questionId       String    @map("question_id")
+  question         Question  @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  selectedOptionId String?   @map("selected_option_id")
+  isCorrect        Boolean?  @map("is_correct")
+  answeredAt       DateTime? @map("answered_at")
+  createdAt        DateTime  @default(now()) @map("created_at")
+
+  @@unique([studentId, day])
+  @@map("daily_questions")
 }

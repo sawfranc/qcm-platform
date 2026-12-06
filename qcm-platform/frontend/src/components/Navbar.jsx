@@ -21,6 +21,7 @@ const ROLE_LINKS = {
   ],
   eleve: [
     { to: "/", label: "Tableau de bord", end: true },
+    { to: "/mes-matieres", label: "Mes matières" },
     { to: "/nouveau-test", label: "Nouveau test" },
     { to: "/historique", label: "Historique" },
   ],

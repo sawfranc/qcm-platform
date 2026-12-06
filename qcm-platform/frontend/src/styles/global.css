@@ -495,3 +495,16 @@ button.primary:disabled { background: var(--rule); color: var(--muted); }
   color: var(--gold-light);
   border-bottom: 2px solid var(--gold-light);
 }
+
+/* Question du jour et matières suivies */
+.daily { border-left: 6px solid var(--gold); }
+.daily__meta { margin: 0.2rem 0 0; font-size: 0.8rem; }
+.daily__statement { font-size: 1.05rem; font-weight: 600; margin: 0.4rem 0 0.8rem; }
+.daily__streak { font-family: var(--font-mono); font-size: 0.8rem; text-align: right; }
+.daily__streak strong { font-size: 1.3rem; color: var(--board-dark); }
+.daily__explain { margin: 0.4rem 0; }
+.daily__foot { font-size: 0.8rem; margin-bottom: 0; }
+.daily .options { display: grid; gap: 0.5rem; margin-bottom: 0.8rem; }
+.daily label.option.is-wrong { border-color: var(--error); background: var(--error-bg); }
+.daily label.option.is-correct { border-color: var(--success); background: var(--success-bg); font-weight: 600; }
+button.chip:disabled { opacity: 0.85; cursor: default; }

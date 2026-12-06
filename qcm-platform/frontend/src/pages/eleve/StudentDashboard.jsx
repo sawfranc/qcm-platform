@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getDashboard } from "../../api/quizSessions";
+import { getFollows } from "../../api/follows";
+import DailyQuestionCard from "../../components/DailyQuestionCard";
 import { useAuth } from "../../context/AuthContext";
 import LineChart from "../../components/LineChart";
 import ProgressBar from "../../components/ProgressBar";
@@ -20,8 +22,10 @@ export default function StudentDashboard() {
   const { user } = useAuth();
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
+  const [follows, setFollows] = useState(null);
 
   useEffect(() => {
+    getFollows().then((res) => setFollows(res.data)).catch(() => setFollows(null));
     getDashboard()
       .then((res) => setData(res.data))
       .catch((err) => setError(err.response?.data?.error || "Impossible de charger le tableau de bord."));
@@ -46,6 +50,39 @@ export default function StudentDashboard() {
           <Link to={`/quiz/${inProgress.id}`}>Reprendre le test</Link>
         </div>
       )}
+
+      <DailyQuestionCard />
+
+      <div className="card">
+        <div className="card__head">
+          <h3>Mes matières</h3>
+          <Link to="/mes-matieres" className="btn-link">Choisir mes matières</Link>
+        </div>
+        {!follows || follows.items.length === 0 ? (
+          <p className="muted">Vous ne suivez encore aucune matière. Choisissez-en pour personnaliser votre question du jour et vos tests.</p>
+        ) : (
+          <ul className="bars">
+            {follows.items.map((it) => {
+              const query = it.type === "domain" ? `domaines=${it.id}` : `domaines=${it.domainId}&themes=${it.id}`;
+              return (
+                <li key={`${it.type}-${it.id}`}>
+                  <div className="bars__row">
+                    <span>
+                      {it.name}
+                      {it.type === "theme" && <span className="muted"> ({it.domainName})</span>}
+                    </span>
+                    <span className="muted">
+                      {it.successRate == null ? "pas encore de réponses" : `${it.successRate}% · ${it.answered} réponses`} · {it.available} questions
+                    </span>
+                  </div>
+                  <ProgressBar value={it.successRate ?? 0} tone={it.successRate == null ? "board" : it.successRate >= 60 ? "success" : "error"} label={it.name} />
+                  {it.available > 0 && <Link to={`/nouveau-test?${query}`}>Test rapide →</Link>}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
 
       <div className="card quota-card">
         <div className="quota-card__head">

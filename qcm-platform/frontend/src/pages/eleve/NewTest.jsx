@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { listDomains } from "../../api/domains";
 import { listLevels } from "../../api/levels";
 import { startSession, getDashboard, getAvailability } from "../../api/quizSessions";
+import { getFollows } from "../../api/follows";
 
 const TIME_PRESETS = [10, 20, 30, 45, 60];
 const MAX_QUESTIONS = 50;
@@ -31,6 +32,7 @@ function Chips({ items, selected, onToggle }) {
 
 export default function NewTest() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [domains, setDomains] = useState([]);
   const [levels, setLevels] = useState([]);
   const [quota, setQuota] = useState(null);
@@ -45,11 +47,32 @@ export default function NewTest() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    Promise.all([listDomains(), listLevels(), getDashboard()])
-      .then(([d, l, dash]) => {
+    Promise.all([listDomains(), listLevels(), getDashboard(), getFollows().catch(() => null)])
+      .then(([d, l, dash, f]) => {
         setDomains(d.data);
         setLevels(l.data);
         setQuota(dash.data.quota);
+
+        // Présélection : lien « Test rapide » (?domaines=…&themes=…), sinon matières suivies
+        const csv = (v) => (v ? v.split(",").filter(Boolean) : []);
+        const fromUrl = { domainIds: csv(searchParams.get("domaines")), themeIds: csv(searchParams.get("themes")) };
+        const preset = fromUrl.domainIds.length || fromUrl.themeIds.length ? fromUrl : f?.data;
+        if (preset) {
+          const validDomains = new Set(d.data.map((x) => x.id));
+          const validThemes = new Set(d.data.flatMap((x) => x.themes.map((t) => t.id)));
+          // Les filtres se combinent (matière ET thématique) : si des matières sont suivies,
+          // on présélectionne les matières seules, sinon les thématiques seules.
+          const dIds = preset.domainIds.filter((id) => validDomains.has(id));
+          const tIds = preset.themeIds.filter((id) => validThemes.has(id));
+          if (fromUrl.domainIds.length || fromUrl.themeIds.length) {
+            setDomainIds(dIds);
+            setThemeIds(tIds);
+          } else if (dIds.length) {
+            setDomainIds(dIds);
+          } else {
+            setThemeIds(tIds);
+          }
+        }
       })
       .catch(() => setError("Impossible de charger les données."));
   }, []);

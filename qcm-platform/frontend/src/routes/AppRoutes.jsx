@@ -23,6 +23,7 @@ import QuizSession from "../pages/eleve/QuizSession";
 import Results from "../pages/eleve/Results";
 import NewTest from "../pages/eleve/NewTest";
 import History from "../pages/eleve/History";
+import MySubjects from "../pages/eleve/MySubjects";
 
 export default function AppRoutes() {
   return (
@@ -52,6 +53,7 @@ export default function AppRoutes() {
       {/* Élève / étudiant */}
       <Route path="/" element={<ProtectedRoute roles={["eleve"]}><StudentDashboard /></ProtectedRoute>} />
       <Route path="/nouveau-test" element={<ProtectedRoute roles={["eleve"]}><NewTest /></ProtectedRoute>} />
+      <Route path="/mes-matieres" element={<ProtectedRoute roles={["eleve"]}><MySubjects /></ProtectedRoute>} />
       <Route path="/historique" element={<ProtectedRoute roles={["eleve"]}><History /></ProtectedRoute>} />
       <Route path="/quiz/:sessionId" element={<ProtectedRoute roles={["eleve"]}><QuizSession /></ProtectedRoute>} />
       <Route path="/quiz/:sessionId/resultats" element={<ProtectedRoute roles={["eleve"]}><Results /></ProtectedRoute>} />
